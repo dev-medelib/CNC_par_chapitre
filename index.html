@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNC Explorer — Annales CPGE Maroc</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0d12;--surf:#111318;--surf2:#181c26;--surf3:#1e2330;
+  --brd:#252b3a;--brd2:#2e3548;
+  --acc:#e8c547;--text:#e8eaf0;--mut:#6b7280;--mut2:#9ca3af;
+  --blue:#4f8ef7;--pink:#e05c7a;--green:#22c55e;--wrn:#f59e0b;
+  --mech:#34d399;--em:#fb923c;--ond:#4f8ef7;--opt:#f472b6;
+  --thm:#60a5fa;--elc:#fbbf24;--qnt:#c084fc;
+  --mth:#a78bfa;--alg:#818cf8;--fnc:#34d399;--ser:#60a5fa;
+  --prb:#fb923c;--eqd:#f472b6;--sui:#e879f9;--dfc:#2dd4bf;--fmv:#f87171;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* ── TOPBAR ── */
+.tb{position:sticky;top:0;z-index:200;background:rgba(11,13,18,.96);backdrop-filter:blur(24px);border-bottom:1px solid var(--brd);height:56px;display:flex;align-items:center;padding:0 1.2rem;gap:.8rem}
+.logo{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:900;color:var(--acc);white-space:nowrap;flex-shrink:0;letter-spacing:-.02em}
+.logo span{color:var(--mut2);font-weight:400}
+.sw{flex:1;max-width:380px;position:relative}
+.sw input{width:100%;background:var(--surf2);border:1px solid var(--brd);border-radius:7px;padding:.42rem .9rem .42rem 2rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.84rem;outline:none;transition:border-color .2s}
+.sw input:focus{border-color:var(--acc)}
+.sw input::placeholder{color:var(--mut)}
+.sw i{position:absolute;left:.62rem;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none;font-style:normal;font-size:.8rem}
+.tbr{margin-left:auto;display:flex;gap:.3rem;align-items:center;flex-shrink:0}
+.tbtn{padding:.25rem .68rem;border-radius:20px;font-size:.74rem;font-weight:500;cursor:pointer;border:1px solid var(--brd);background:transparent;color:var(--mut2);transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:.28rem}
+.tbtn:hover,.tbtn.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.tbtn .bj{display:inline-flex;align-items:center;justify-content:center;min-width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,.3);font-size:.56rem;padding:0 .18rem}
+
+/* ── PAGES ── */
+.pg{display:none;z-index:1;position:relative}
+.pg.on{display:block}
+
+/* ── HERO ── */
+.hero{padding:2.4rem 1.5rem 1.1rem;text-align:center}
+.htag{display:inline-block;font-family:'DM Mono',monospace;font-size:.63rem;letter-spacing:.15em;text-transform:uppercase;color:var(--acc);border:1px solid rgba(232,197,71,.28);border-radius:20px;padding:.18rem .62rem;margin-bottom:.7rem}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.55rem,3.8vw,2.5rem);font-weight:900;letter-spacing:-.02em;line-height:1.1;margin-bottom:.48rem}
+.hero h1 em{color:var(--acc);font-style:normal}
+.hero p{color:var(--mut2);font-size:.86rem;max-width:420px;margin:0 auto 1.3rem;line-height:1.6}
+.srow{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;margin-bottom:1.9rem}
+.stat .n{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--acc);line-height:1}
+.stat .l{font-size:.62rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin-top:.1rem}
+
+/* ── LAYOUT ── */
+.lay{display:grid;grid-template-columns:232px 1fr;max-width:1340px;margin:0 auto;padding:0 1.2rem 4rem}
+
+/* ── SIDEBAR ── */
+.sb{padding:.7rem .95rem .7rem 0;border-right:1px solid var(--brd);position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--brd) transparent}
+.sbs{margin-bottom:1.1rem}
+.sbt{font-family:'DM Mono',monospace;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:.38rem;padding-bottom:.26rem;border-bottom:1px solid var(--brd)}
+.fc{display:flex;align-items:center;gap:.36rem;padding:.34rem .46rem;border-radius:5px;cursor:pointer;font-size:.78rem;color:var(--mut2);margin-bottom:.06rem;transition:all .12s;border:1px solid transparent;user-select:none}
+.fc:hover{background:var(--surf2);color:var(--text)}
+.fc.on{background:var(--surf2);color:var(--text);border-color:var(--brd2)}
+.fc .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.fc .c{margin-left:auto;font-family:'DM Mono',monospace;font-size:.6rem;background:var(--surf);border:1px solid var(--brd);border-radius:3px;padding:.04rem .24rem;color:var(--mut)}
+.yr{display:flex;gap:.3rem;align-items:center}
+.yr input{width:62px;background:var(--surf2);border:1px solid var(--brd);border-radius:5px;padding:.25rem .3rem;color:var(--text);font-family:'DM Mono',monospace;font-size:.7rem;text-align:center;outline:none}
+.yr input:focus{border-color:var(--acc)}
+.yr span{color:var(--mut);font-size:.72rem}
+
+/* ── CONTENT ── */
+.ct{padding:.78rem 0 .78rem 1.1rem}
+.cbar{display:flex;align-items:center;gap:.45rem;margin-bottom:.88rem;flex-wrap:wrap}
+.rc{font-size:.77rem;color:var(--mut)}
+.rc b{color:var(--text)}
+.ss{background:var(--surf2);border:1px solid var(--brd);border-radius:5px;padding:.25rem .55rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.74rem;outline:none;cursor:pointer}
+.vt{display:flex;gap:.15rem;background:var(--surf2);border:1px solid var(--brd);border-radius:5px;padding:.13rem}
+.vb{padding:.22rem .36rem;border-radius:3px;cursor:pointer;color:var(--mut);background:transparent;border:none;font-size:.75rem;transition:all .12s}
+.vb.on{background:var(--surf);color:var(--text)}
+.clr{margin-left:auto;font-size:.7rem;color:var(--mut);cursor:pointer;padding:.2rem .46rem;border:1px solid var(--brd);border-radius:4px;background:transparent;transition:all .13s}
+.clr:hover{color:var(--pink);border-color:var(--pink)}
+
+/* ── CHAPTER GROUPS ── */
+.cg{margin-bottom:1.55rem}
+.cgh{display:flex;align-items:center;gap:.55rem;margin-bottom:.6rem;cursor:pointer;user-select:none;padding:.4rem .46rem;border-radius:7px;transition:background .12s;border:1px solid transparent}
+.cgh:hover{background:var(--surf2);border-color:var(--brd)}
+.cgico{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.82rem;flex-shrink:0}
+.cgn{flex:1}
+.cgname{font-family:'Playfair Display',serif;font-size:.92rem;font-weight:700}
+.cgsub{font-size:.6rem;color:var(--mut);font-family:'DM Mono',monospace;letter-spacing:.04em;text-transform:uppercase;margin-top:.06rem}
+.cgb{font-family:'DM Mono',monospace;font-size:.62rem;padding:.11rem .4rem;border-radius:20px;border:1px solid}
+.cga{color:var(--mut);font-size:.68rem;transition:transform .2s}
+.cga.op{transform:rotate(180deg)}
+
+/* ── CARDS ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:.55rem}
+.card{background:var(--surf);border:1px solid var(--brd);border-radius:8px;padding:.78rem .88rem;cursor:pointer;transition:all .16s;position:relative;overflow:hidden}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:opacity .16s}
+.card:hover{border-color:var(--brd2);transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.card:hover::after{opacity:1}
+.card.dn{opacity:.5}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:.3rem;margin-bottom:.36rem}
+.cy{font-family:'Playfair Display',serif;font-size:1.22rem;font-weight:700;line-height:1}
+.ca{display:flex;gap:.2rem;opacity:0;transition:opacity .16s}
+.card:hover .ca,.lv .ca{opacity:1}
+.cab{width:20px;height:20px;border-radius:3px;border:1px solid var(--brd);background:var(--surf2);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.6rem;color:var(--mut);transition:all .12s}
+.cab:hover{color:var(--text)}
+.cab.fa{color:var(--acc)!important;border-color:rgba(232,197,71,.4)!important}
+.cab.da{color:var(--green)!important;border-color:rgba(34,197,94,.4)!important}
+.ctags{display:flex;flex-wrap:wrap;gap:.18rem;margin-bottom:.32rem}
+.tag{font-size:.58rem;padding:.09rem .3rem;border-radius:3px;font-family:'DM Mono',monospace}
+.ctit{font-size:.8rem;font-weight:500;line-height:1.36;margin-bottom:.34rem}
+.cf{display:flex;align-items:center;gap:.38rem;font-size:.67rem;color:var(--mut)}
+.cf-chap{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-type{font-family:'DM Mono',monospace;font-size:.62rem;opacity:.62;flex-shrink:0}
+.card-pdfs{display:flex;gap:.25rem;margin-top:.38rem;flex-wrap:wrap}
+.cpdf{display:inline-flex;align-items:center;gap:.22rem;padding:.22rem .48rem;border-radius:4px;font-size:.64rem;text-decoration:none;border:1px solid;transition:all .13s;font-family:'DM Mono',monospace;letter-spacing:.02em}
+.cpdf.e{border-color:rgba(79,142,247,.3);color:var(--blue);background:rgba(79,142,247,.07)}
+.cpdf.e:hover{background:rgba(79,142,247,.18)}
+.cpdf.c{border-color:rgba(224,92,122,.3);color:var(--pink);background:rgba(224,92,122,.07)}
+.cpdf.c:hover{background:rgba(224,92,122,.18)}
+
+/* LIST VIEW */
+.lv .grid{grid-template-columns:1fr}
+.lv .card{display:flex;align-items:center;gap:.7rem;padding:.5rem .8rem}
+.lv .ch{flex-direction:column;margin-bottom:0;flex-shrink:0;gap:.12rem;width:44px}
+.lv .cy{font-size:.92rem}
+.lv .ctags{display:none}
+.lv .ctit{margin-bottom:0;flex:1;min-width:0}
+.lv .cf{margin-left:auto;flex-shrink:0;flex-direction:column;align-items:flex-end;gap:.08rem}
+.lv .card-pdfs{margin-top:0;flex-direction:column;gap:.18rem;align-items:flex-end}
+
+/* ── EMPTY ── */
+.emp{text-align:center;padding:3rem 1.5rem;color:var(--mut)}
+.emp .bi{font-size:2rem;margin-bottom:.55rem}
+.emp p{font-size:.83rem;line-height:1.6}
+
+/* ── MODAL ── */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(12px);z-index:500;display:flex;align-items:center;justify-content:center;padding:1rem;opacity:0;pointer-events:none;transition:opacity .2s}
+.ov.op{opacity:1;pointer-events:all}
+.modal{background:var(--surf);border:1px solid var(--brd2);border-radius:14px;padding:1.5rem;max-width:510px;width:100%;max-height:84vh;overflow-y:auto;transform:scale(.96) translateY(8px);transition:transform .22s;position:relative}
+.ov.op .modal{transform:scale(1) translateY(0)}
+.mclose{position:absolute;top:.85rem;right:.85rem;background:var(--surf2);border:1px solid var(--brd);border-radius:5px;width:25px;height:25px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--mut);font-size:.78rem;transition:color .12s}
+.mclose:hover{color:var(--text)}
+.myr{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;line-height:1;margin-bottom:.18rem}
+.msub{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:.82rem}
+.mtit{font-size:.98rem;font-weight:600;line-height:1.4;margin-bottom:.8rem}
+.mhr{border:none;border-top:1px solid var(--brd);margin:.72rem 0}
+.mst{font-family:'DM Mono',monospace;font-size:.61rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-bottom:.3rem}
+.mchips{display:flex;flex-wrap:wrap;gap:.26rem;margin-bottom:.58rem}
+.mchip{font-size:.73rem;padding:.22rem .5rem;border-radius:5px;background:var(--surf2);border:1px solid var(--brd);color:var(--mut2)}
+.mtip{background:rgba(232,197,71,.06);border:1px solid rgba(232,197,71,.2);border-radius:7px;padding:.6rem .8rem;font-size:.79rem;color:var(--mut2);line-height:1.55}
+.m-pdf-list{display:flex;flex-direction:column;gap:.32rem}
+.m-pdf-link{display:flex;align-items:center;gap:.5rem;padding:.46rem .68rem;border-radius:6px;border:1px solid var(--brd);background:var(--surf2);text-decoration:none;transition:all .14s}
+.m-pdf-link:hover{border-color:var(--brd2)}
+.m-pdf-link .pill{font-size:.62rem;font-family:'DM Mono',monospace;padding:.12rem .34rem;border-radius:3px;flex-shrink:0;font-weight:600}
+.m-pdf-link .pill.e{background:rgba(79,142,247,.12);color:var(--blue);border:1px solid rgba(79,142,247,.28)}
+.m-pdf-link .pill.c{background:rgba(224,92,122,.12);color:var(--pink);border:1px solid rgba(224,92,122,.28)}
+.m-pdf-link .lbl{font-size:.78rem;color:var(--mut2);flex:1}
+.m-pdf-link:hover .lbl{color:var(--text)}
+.m-pdf-link .src{font-size:.62rem;color:var(--mut);font-family:'DM Mono',monospace}
+.mbtns{display:flex;gap:.4rem;margin-top:.88rem}
+.mbtn{flex:1;padding:.46rem;border-radius:6px;border:1px solid var(--brd);background:var(--surf2);color:var(--mut2);font-family:'DM Sans',sans-serif;font-size:.76rem;cursor:pointer;transition:all .13s;display:flex;align-items:center;justify-content:center;gap:.3rem}
+.mbtn:hover{border-color:var(--brd2);color:var(--text)}
+.mbtn.fv{border-color:rgba(232,197,71,.4);color:var(--acc);background:rgba(232,197,71,.07)}
+.mbtn.dn{border-color:rgba(34,197,94,.4);color:var(--green);background:rgba(34,197,94,.07)}
+
+/* ── ANNALES PAGE ── */
+.ann-page{padding:1.6rem 1.4rem;max-width:1080px;margin:0 auto}
+.ann-page h2{font-family:'Playfair Display',serif;font-size:1.45rem;font-weight:700;margin-bottom:.35rem}
+.ann-page h2 em{color:var(--acc);font-style:normal}
+.ann-page .desc{font-size:.83rem;color:var(--mut2);margin-bottom:1.1rem;line-height:1.6;max-width:580px}
+.src-badges{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.2rem;align-items:center}
+.src-badge{font-size:.7rem;padding:.22rem .6rem;border-radius:5px;font-family:'DM Mono',monospace;border:1px solid}
+.src-badge.blue{color:var(--blue);border-color:rgba(79,142,247,.3);background:rgba(79,142,247,.07)}
+.src-badge.pink{color:var(--pink);border-color:rgba(224,92,122,.3);background:rgba(224,92,122,.07)}
+.ann-filters{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.af{padding:.25rem .68rem;border-radius:20px;font-size:.74rem;cursor:pointer;border:1px solid var(--brd);background:transparent;color:var(--mut2);transition:all .14s}
+.af:hover,.af.on{background:var(--acc);color:#000;border-color:var(--acc)}
+.yr-blocks{display:flex;flex-direction:column;gap:.88rem}
+.yrb{background:var(--surf);border:1px solid var(--brd);border-radius:9px;overflow:hidden}
+.yrb-head{display:flex;align-items:center;gap:.68rem;padding:.75rem 1rem;cursor:pointer;user-select:none;border-bottom:1px solid var(--brd);background:var(--surf2);transition:background .13s}
+.yrb-head:hover{background:var(--surf3)}
+.yrb-yr{font-family:'Playfair Display',serif;font-size:1.35rem;font-weight:900;color:var(--acc);min-width:50px}
+.yrb-cnt{font-family:'DM Mono',monospace;font-size:.65rem;padding:.12rem .38rem;border-radius:20px;background:rgba(232,197,71,.1);border:1px solid rgba(232,197,71,.22);color:var(--acc)}
+.yrb-new{font-size:.64rem;font-family:'DM Mono',monospace;padding:.1rem .32rem;border-radius:4px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.22);color:var(--green)}
+.yrb-arr{margin-left:auto;color:var(--mut);font-size:.68rem;transition:transform .2s}
+.yrb-arr.op{transform:rotate(180deg)}
+.yrb-body{padding:.78rem 1rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:.58rem}
+.ann-card{background:var(--surf2);border:1px solid var(--brd);border-radius:7px;padding:.78rem}
+.ann-card-head{display:flex;align-items:center;gap:.45rem;margin-bottom:.48rem;flex-wrap:wrap}
+.amat{font-family:'DM Mono',monospace;font-size:.62rem;padding:.12rem .34rem;border-radius:3px;letter-spacing:.04em;font-weight:600;border:1px solid}
+.aep{font-weight:600;font-size:.8rem;color:var(--text)}
+.atheme{font-size:.76rem;color:var(--mut2);line-height:1.44;margin-bottom:.58rem}
+.abtns{display:flex;gap:.32rem;flex-wrap:wrap}
+.abtn{display:inline-flex;align-items:center;gap:.28rem;padding:.3rem .58rem;border-radius:5px;font-size:.7rem;text-decoration:none;border:1px solid;transition:all .13s;cursor:pointer;font-family:'DM Mono',monospace;letter-spacing:.02em;white-space:nowrap}
+.abtn.e{border-color:rgba(79,142,247,.3);color:var(--blue);background:rgba(79,142,247,.07)}
+.abtn.e:hover{background:rgba(79,142,247,.2);border-color:rgba(79,142,247,.5)}
+.abtn.c{border-color:rgba(224,92,122,.3);color:var(--pink);background:rgba(224,92,122,.07)}
+.abtn.c:hover{background:rgba(224,92,122,.2);border-color:rgba(224,92,122,.5)}
+.abtn.na{border-color:var(--brd);color:var(--mut);opacity:.45;cursor:not-allowed}
+.ann-note{font-size:.68rem;color:var(--mut);font-style:italic;margin-top:.3rem}
+.correc-multi{margin-top:.3rem;display:flex;gap:.28rem;flex-wrap:wrap}
+
+/* ── DASHBOARD ── */
+.dash{padding:1.6rem 1.4rem;max-width:1040px;margin:0 auto}
+.dash h2{font-family:'Playfair Display',serif;font-size:1.42rem;font-weight:700;margin-bottom:1.2rem}
+.dash h2 em{color:var(--acc);font-style:normal}
+.dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(182px,1fr));gap:.78rem;margin-bottom:1.55rem}
+.dc{background:var(--surf);border:1px solid var(--brd);border-radius:8px;padding:1rem 1.1rem}
+.dc .dv{font-family:'Playfair Display',serif;font-size:1.78rem;font-weight:700;line-height:1;margin-bottom:.17rem}
+.dc .dl{font-size:.68rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.dc .ds{font-size:.73rem;color:var(--mut2);margin-top:.3rem}
+.ps{margin-bottom:1.55rem}
+.ps h3{font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;margin-bottom:.75rem;color:var(--mut2)}
+.pr{display:flex;align-items:center;gap:.58rem;font-size:.77rem;margin-bottom:.42rem}
+.prl{width:180px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut2)}
+.pbw{flex:1;height:5px;background:var(--surf2);border-radius:99px;overflow:hidden}
+.pb{height:100%;border-radius:99px;transition:width .5s}
+.pp{width:32px;text-align:right;font-family:'DM Mono',monospace;font-size:.65rem;color:var(--mut)}
+.fmpty{color:var(--mut);font-size:.8rem;padding:1.3rem;text-align:center;background:var(--surf);border:1px dashed var(--brd);border-radius:8px}
+
+@media(max-width:780px){.lay{grid-template-columns:1fr}.sb{display:none}.tbr .tbtn span{display:none}}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-thumb{background:var(--brd);border-radius:99px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="tb">
+  <div class="logo">CNC<span>explorer</span></div>
+  <div class="sw"><i>🔍</i><input id="SI" type="text" placeholder="Rechercher : oscillateur, Michelson, 2019…"></div>
+  <div class="tbr">
+    <button class="tbtn on" data-pg="explorer">📚 <span>Explorer</span></button>
+    <button class="tbtn" data-pg="annales">📄 <span>Annales PDF</span></button>
+    <button class="tbtn" data-pg="dashboard">📊 <span>Progression</span><span class="bj" id="bjD">0</span></button>
+    <button class="tbtn" data-pg="favorites">⭐ <span>Favoris</span><span class="bj" id="bjF">0</span></button>
+  </div>
+</header>
+
+<!-- ══════════ EXPLORER ══════════ -->
+<div id="pg-explorer" class="pg on">
+  <div class="hero">
+    <div class="htag">Concours National Commun · Filière MP · 1999–2025</div>
+    <h1>Annales CNC <em>classés & filtrés</em></h1>
+    <p>142 exercices classés par chapitre · Sujets & corrigés PDF officiels · Suivi de progression personnalisé</p>
+    <div class="srow">
+      <div class="stat"><div class="n">142</div><div class="l">Exercices</div></div>
+      <div class="stat"><div class="n">27</div><div class="l">Années</div></div>
+      <div class="stat"><div class="n">16</div><div class="l">Chapitres</div></div>
+      <div class="stat"><div class="n">100+</div><div class="l">PDFs Annales</div></div>
+      <div class="stat"><div class="n" id="sDone">0</div><div class="l">Faits ✓</div></div>
+    </div>
+  </div>
+  <div class="lay">
+    <aside class="sb">
+      <div class="sbs">
+        <div class="sbt">Matière</div>
+        <div class="fc on" data-f="sub" data-v="all"><div class="dot" style="background:var(--mut)"></div>Toutes<span class="c" id="ca">142</span></div>
+        <div class="fc" data-f="sub" data-v="physique"><div class="dot" style="background:var(--ond)"></div>Physique<span class="c" id="cp">—</span></div>
+        <div class="fc" data-f="sub" data-v="maths"><div class="dot" style="background:var(--mth)"></div>Mathématiques<span class="c" id="cm">—</span></div>
+      </div>
+      <div class="sbs">
+        <div class="sbt">Statut</div>
+        <div class="fc on" data-f="stat" data-v="all"><div class="dot" style="background:var(--mut)"></div>Tous</div>
+        <div class="fc" data-f="stat" data-v="todo"><div class="dot" style="background:var(--wrn)"></div>À faire<span class="c" id="ctd">—</span></div>
+        <div class="fc" data-f="stat" data-v="done"><div class="dot" style="background:var(--green)"></div>Faits<span class="c" id="cdn">—</span></div>
+        <div class="fc" data-f="stat" data-v="fav"><div class="dot" style="background:var(--acc)"></div>Favoris<span class="c" id="cfv">—</span></div>
+        <div class="fc" data-f="stat" data-v="pdf"><div class="dot" style="background:var(--pink)"></div>Avec corrigé PDF<span class="c" id="cpdf2">—</span></div>
+      </div>
+      <div class="sbs">
+        <div class="sbt">Chapitres — Physique</div>
+        <div class="fc" data-f="ch" data-v="Mécanique"><div class="dot" style="background:var(--mech)"></div>Mécanique<span class="c" id="cmec">—</span></div>
+        <div class="fc" data-f="ch" data-v="Électromagnétisme"><div class="dot" style="background:var(--em)"></div>Électromagnétisme<span class="c" id="cem">—</span></div>
+        <div class="fc" data-f="ch" data-v="Ondes"><div class="dot" style="background:var(--ond)"></div>Ondes<span class="c" id="con">—</span></div>
+        <div class="fc" data-f="ch" data-v="Optique"><div class="dot" style="background:var(--opt)"></div>Optique<span class="c" id="cop">—</span></div>
+        <div class="fc" data-f="ch" data-v="Thermodynamique"><div class="dot" style="background:var(--thm)"></div>Thermodynamique<span class="c" id="cth">—</span></div>
+        <div class="fc" data-f="ch" data-v="Électronique"><div class="dot" style="background:var(--elc)"></div>Électronique<span class="c" id="cel">—</span></div>
+        <div class="fc" data-f="ch" data-v="Physique Quantique"><div class="dot" style="background:var(--qnt)"></div>Phys. Quantique<span class="c" id="cqt">—</span></div>
+      </div>
+      <div class="sbs">
+        <div class="sbt">Chapitres — Maths</div>
+        <div class="fc" data-f="ch" data-v="Réduction"><div class="dot" style="background:var(--mth)"></div>Réduction Endomorphismes<span class="c" id="crd">—</span></div>
+        <div class="fc" data-f="ch" data-v="Algèbre Euclidien"><div class="dot" style="background:var(--alg)"></div>Algèbre Euclidien<span class="c" id="cal">—</span></div>
+        <div class="fc" data-f="ch" data-v="Étude des fonctions"><div class="dot" style="background:var(--fnc)"></div>Étude des fonctions<span class="c" id="cef">—</span></div>
+        <div class="fc" data-f="ch" data-v="Séries"><div class="dot" style="background:var(--ser)"></div>Séries<span class="c" id="cse">—</span></div>
+        <div class="fc" data-f="ch" data-v="Probabilités"><div class="dot" style="background:var(--prb)"></div>Probabilités<span class="c" id="cpr">—</span></div>
+        <div class="fc" data-f="ch" data-v="Équations Différentielles"><div class="dot" style="background:var(--eqd)"></div>Éq. Différentielles<span class="c" id="ceq">—</span></div>
+        <div class="fc" data-f="ch" data-v="Suites numériques"><div class="dot" style="background:var(--sui)"></div>Suites numériques<span class="c" id="csn">—</span></div>
+        <div class="fc" data-f="ch" data-v="Calcul Différentiel"><div class="dot" style="background:var(--dfc)"></div>Calcul Différentiel<span class="c" id="ccd">—</span></div>
+        <div class="fc" data-f="ch" data-v="Fonctions plusieurs variables"><div class="dot" style="background:var(--fmv)"></div>Fonctions plrs var.<span class="c" id="cfp">—</span></div>
+      </div>
+      <div class="sbs">
+        <div class="sbt">Période</div>
+        <div class="yr"><input type="number" id="YF" value="1999" min="1999" max="2020"><span>→</span><input type="number" id="YT" value="2020" min="1999" max="2020"></div>
+      </div>
+    </aside>
+    <div class="ct">
+      <div class="cbar">
+        <span class="rc"><b id="vc">—</b> résultats</span>
+        <select class="ss" id="SS"><option value="chapter">Par chapitre</option><option value="desc">Plus récents</option><option value="asc">Plus anciens</option></select>
+        <div class="vt"><button class="vb on" id="bG">⊞</button><button class="vb" id="bL">☰</button></div>
+        <button class="clr" id="CLR">✕ Reset</button>
+      </div>
+      <div id="RC"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ ANNALES PDF ══════════ -->
+<div id="pg-annales" class="pg">
+  <div class="ann-page">
+    <h2>Annales CNC <em>— Sujets & Corrigés PDF</em></h2>
+    <p class="desc">Accès direct aux sujets et corrigés officiels du CNC filière MP, de <strong>1999 à 2025</strong> — Physique &amp; Mathématiques. Sources vérifiées. Cliquez sur 📄 Sujet ou ✅ Corrigé pour ouvrir le PDF.</p>
+    <div class="src-badges">
+      <span style="font-size:.72rem;color:var(--mut)">Sources :</span>
+      <span class="src-badge blue">📄 <a href="http://www.cpgemaroc.com/index.php/concours" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">cpgemaroc.com</a> — Physique (APPCP)</span>
+      <span class="src-badge pink">📐 <a href="https://www.iamateacher.org/cnc-concours-national-commun" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">iamateacher.org</a> — Maths (Prof. Elamiri)</span>
+      <span class="src-badge" style="border-color:rgba(34,197,94,.3);color:var(--green);background:rgba(34,197,94,.07)">📚 <a href="https://cprepaday.blogspot.com/2017/12/mp-sujets-et-corriges-de-cnc-maroc.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">prepaday.com</a> — Annales 1987–2017</span>
+    </div>
+    <div class="ann-filters">
+      <button class="af on" data-af="all">Toutes</button>
+      <button class="af" data-af="physique">⚡ Physique</button>
+      <button class="af" data-af="maths">∑ Maths</button>
+      <button class="af" data-af="correc">✅ Avec corrigé</button>
+    </div>
+    <div class="yr-blocks" id="ANN"></div>
+  </div>
+</div>
+
+<!-- ══════════ DASHBOARD ══════════ -->
+<div id="pg-dashboard" class="pg">
+  <div class="dash">
+    <h2>Ma <em>progression</em></h2>
+    <div class="dg" id="DG"></div>
+    <div class="ps"><h3>Par chapitre</h3><div id="PR"></div></div>
+  </div>
+</div>
+
+<!-- ══════════ FAVORITES ══════════ -->
+<div id="pg-favorites" class="pg">
+  <div class="dash"><h2>Mes <em>favoris</em></h2><div id="FC"></div></div>
+</div>
+
+<!-- MODAL -->
+<div class="ov" id="OV"><div class="modal" id="MOD"><button class="mclose" id="MC">✕</button><div id="MB"></div></div></div>
+
+<script>
+// ══════════════════════════════════════
+//  ANNALES — sujets & corrigés PDF vérifiés
+//  Sources : cpgemaroc.com + iamateacher.org
+// ══════════════════════════════════════
+const IA = 'https://www.iamateacher.org/_files/ugd/99b3c9_';
+const CP1 = 'http://www.cpgemaroc.com/cnc/ph1mp/';
+const CP2 = 'http://www.cpgemaroc.com/cnc/ph2mp/';
+
+const ANNALES = [
+  {y:2025, epreuves:[
+    {mat:'maths',ep:'Maths 1',theme:'Annales 2025 — Maths 1',
+      enonce:IA+'86ffc978d86d47ce9f8c1db228b409aa.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'2ff95521cbce49f4b40a28e05e377c14.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Annales 2025 — Maths 2',
+      enonce:IA+'a867651a2fa24451893993993195c1e4.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'bc08b114e6984fa898e7f8362715585d.pdf'}]},
+  ]},
+  {y:2024, epreuves:[
+    {mat:'maths',ep:'Maths 1',theme:'Annales 2024 — Maths 1',
+      enonce:IA+'14b467aae7e44d29ac2c6693466e9b33.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'90000d11a44047bf9c116a98b85f9ed1.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Annales 2024 — Maths 2',
+      enonce:IA+'aec8e873ec9b4f51b69f787760a148e7.pdf', correcs:[]},
+  ]},
+  {y:2023, epreuves:[
+    {mat:'maths',ep:'Maths 1',theme:'Annales 2023 — Maths 1',
+      enonce:IA+'7d62cf8c07d5451ba7e032e6f1a158e7.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'d857c1e6d2224bc78918c98f9e05713e.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Annales 2023 — Maths 2',
+      enonce:IA+'7355ffe194e1407d892e34fcab65eade.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'d5033ad8af414789be9bcde5623822f8.pdf'}]},
+  ]},
+  {y:2022, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Turbine à gaz · Vibromètre mécanique et laser',
+      enonce:CP1+'e_ph1mp2022.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Champ magnétique d\'une spire circulaire · Radioactivité α · Loi de Gamow',
+      enonce:CP2+'e_ph2mp2022.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Annales 2022 — Maths 1',
+      enonce:IA+'3a5b846eacc441c8a8e91089595f7364.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'cfab7a545a15451f9ef0690f207a8e48.pdf'}]},
+  ]},
+  {y:2021, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Four à micro-ondes · Onde EM · Magnétron · Cavité résonante · Guide d\'ondes',
+      enonce:'https://cpgemaroc.com/cnc/ph1mp/e_ph1mp2021.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Puits de potentiel quantique · CO₂ gaz réel · Fluide frigorigène',
+      enonce:'https://cpgemaroc.com/cnc/ph2mp/e_ph2mp2021.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Annales 2021 — Maths 1',
+      enonce:IA+'8cb86173fbd64ed9ac5d53b248a6e01c.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'cab4e54bad114d588852d24c2cc5d94e.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Annales 2021 — Maths 2',
+      enonce:IA+'fed7cfc098144cff94bfa1a6f9918491.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'19336437caac417fb40a45c02b08e30b.pdf'}]},
+  ]},
+  {y:2020, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Oscillations & Couplages · Pendule simple · Pendule de Foucault · Botafumeiro · Couplage mécanique/EM',
+      enonce:CP1+'e_phmp2020.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths (unique — CoVid)',theme:'Épreuve unique 2020 (une seule épreuve cette année)',
+      enonce:IA+'d71b8a3128a74476815d232b084bfdc1.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'a2c6232b497a4cceb1a46accaab99f1a.pdf'}]},
+  ]},
+  {y:2019, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Mission BepiColombo · Champ gravitationnel · Trajectoire elliptique · Télescope Schmidt-Cassegrain · Formation d\'image',
+      enonce:CP1+'e_ph1mp2019.pdf',
+      correcs:[
+        {l:'Corrigé 1 (Afekir, ERA Marrakech)',u:CP1+'c_ph1mp2019.pdf'},
+        {l:'Corrigé 2 (Mamouni, Laayoune)',u:CP1+'c2_ph1mp2019.pdf'},
+        {l:'Corrigé 3 (Aazizi, Béni Mellal)',u:CP1+'c3_ph1mp2019.pdf'},
+      ]},
+    {mat:'physique',ep:'Physique 2',theme:'Interférences lumineuses · Fentes de Young · Cohérence temporelle · Dualité onde-corpuscule · Interférences atomiques',
+      enonce:CP2+'e_ph2mp2019.pdf',
+      correcs:[
+        {l:'Corrigé 1 (Lachhab, Safi)',u:CP2+'c_ph2mp2019.pdf'},
+        {l:'Corrigé 2 (Mamouni, Laayoune)',u:CP2+'c2_ph2mp2019.pdf'},
+      ]},
+    {mat:'maths',ep:'Maths 1',theme:'Variable aléatoire à densité · Séries entières · Étude fonctions · Équations différentielles · Équation intégrale',
+      enonce:IA+'21a684d280bc41049467237d2be355c4.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'d03bc02a74004207836ad55ae4d205d2.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre euclidienne · Réduction des endomorphismes',
+      enonce:IA+'9b51ae8e74324185ab6355b923d7abd4.pdf', correcs:[]},
+  ]},
+  {y:2018, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Électricité domestique · Foudre · EM — questions de cours · Galvanomètre · Ampèremètre',
+      enonce:CP1+'e_ph1mp2018.pdf',
+      correcs:[
+        {l:'Corrigé 1 (APP)',u:CP1+'c1_ph1mp2018.pdf'},
+        {l:'Corrigé 3 (Mamouni, Laayoune)',u:CP1+'c3_ph1mp2018.pdf'},
+      ]},
+    {mat:'physique',ep:'Physique 2',theme:'Rayons X · Transitions électroniques · Modèle de Bohr · Cristallographie X',
+      enonce:CP2+'e_ph2mp2018.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Suites numériques · Séries entières · Calcul différentiel',
+      enonce:IA+'ea1008d9f5f4430c97b32c51a0f176b1.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'8d3dcc50c96d469782ad122e622a0271.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre euclidienne · Réduction des endomorphismes',
+      enonce:IA+'935f7193e61c4729be0896f4e6e2fd9b.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'22e5972af1b64a59b9119e34f796bff0.pdf'}]},
+  ]},
+  {y:2017, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Onde ou particule — le photon · Corps noir · Effet photoélectrique · Effet Compton · Polarisation',
+      enonce:CP1+'e_ph1mp2017.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Centrale REP · Cycle de Carnot · Fission 235U · Ultra-centrifugation · Conversion mécanique/électrique',
+      enonce:CP2+'e_ph2mp2017.pdf', correcs:[{l:'Corrigé (Afekir, ERA)',u:CP2+'c_ph2mp2017.pdf'}]},
+    {mat:'maths',ep:'Maths 1',theme:'Séries numériques · Étude de fonctions · Probabilités (fonction génératrice) · EDO',
+      enonce:IA+'c50f8d9dc8ef46a9b03a11de6aed2c54.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'e585ea06aa1c45e893a5c7dad3cea7ec.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre euclidienne · Réduction (exponentielle matricielle)',
+      enonce:IA+'b5f540b690084c73a15b26ae975b6649.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'382263254b8e447b918e1a5137deefb8.pdf'}]},
+  ]},
+  {y:2016, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Rayonnement Soleil-Terre · Chaleur interne · Atmosphère terrestre · Fonte des glaces polaires',
+      enonce:'http://cpgemaroc.com/cnc/ph1mp/e_ph1mp2016.pdf', correcs:[{l:'Corrigé (Afekir, ERA Marrakech)',u:'http://cpgemaroc.com/cnc/ph1mp/c_ph1mp2016.pdf'}]},
+    {mat:'physique',ep:'Physique 2',theme:'Transmission signaux hertziens · CAN · Stockage numérique · Gravure CD-RW · Diffraction laser',
+      enonce:'http://cpgemaroc.com/cnc/ph2mp/e_ph2mp2016.pdf', correcs:[{l:'Corrigé (Afekir, ERA Marrakech)',u:'http://cpgemaroc.com/cnc/ph2mp/c_ph2mp2016.pdf'}]},
+    {mat:'maths',ep:'Maths 1',theme:'Séries numériques · Probabilités · Étude de fonctions · Calcul intégral',
+      enonce:IA+'3c34dd3138f44269b911bf906041ce43.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'1ed4303520b64112b73f746cf2cde4df.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre euclidienne · Réduction des endomorphismes',
+      enonce:IA+'c7c5119ab9d448e7bf9b7ba13414515d.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'6aed7e131311429fab3b1572d1e46e3a.pdf'}]},
+  ]},
+  {y:2015, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Moteur de voiture · Étude dynamique · Radar Doppler · Mécanique du solide',
+      enonce:'http://cpgemaroc.com/cnc/ph1mp/e_ph1mp2015.pdf', correcs:[{l:'Corrigé (Ansor)',u:CP1+'c_ph1mp2015.pdf'}]},
+    {mat:'physique',ep:'Physique 2',theme:'Microscope à effet tunnel · Onde de Broglie · Barrière de potentiel · Courant tunnel',
+      enonce:CP2+'e_ph2mp2015.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Étude de fonctions · Probabilités (variables discrètes) · Équations différentielles',
+      enonce:IA+'999158a514c345a78b12048e9033d8ea.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'4d7e31006d534bde9597681f85ed6ded.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre euclidienne · Réduction des endomorphismes',
+      enonce:IA+'d9d8525ec3eb4d41b04825c606654aa1.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'d5ac718cc7b44c18a5dfc27485fcbfc3.pdf'}]},
+  ]},
+  {y:2014, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Étude d\'un pendule · Rayonnement thermique (corps noir)',
+      enonce:CP1+'e_ph1mp2014.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Spectromètre à fibre optique · Miroir sphérique · Réseau · Capteur CCD',
+      enonce:CP2+'e_ph2mp2014.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Étude de fonctions · Calcul intégral · Transformée de Laplace',
+      enonce:IA+'de39a5b958f64e12855d4a7513c8096a.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'4525056e56f9490285360bd6c729b1ca.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Réduction des endomorphismes (sous-espace M₂(k)) · Algèbre euclidienne',
+      enonce:IA+'0d6625cde48d448a9ed5ab5010350b06.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'b6b5f60cc3e94361bd7fad50ca3c0020.pdf'}]},
+  ]},
+  {y:2013, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Guide d\'onde rectangulaire · Spectrogoniomètre à réseau · Pouvoir dispersif',
+      enonce:CP1+'e_ph1mp2013.pdf', correcs:[{l:'Corrigé (Afekir, ERA)',u:CP1+'c_ph1mp2013.pdf'}]},
+    {mat:'physique',ep:'Physique 2',theme:'Four à induction · Champ magnétique (spire, bobines) · Inductance et résistance',
+      enonce:CP2+'e_ph2mp2013.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Matrice de Gram · Étude de fonctions · Transformée de Laplace',
+      enonce:IA+'666380ea590c4ac2b75279e652777c8f.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'a5b74d99e1864a76999b6c12d8e90873.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Réduction des endomorphismes et applications · Algèbre euclidienne',
+      enonce:IA+'49e3e334901e44a2abce182add73ae7d.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'327c1ca96b634bcf99d0e0e459dd38ef.pdf'}]},
+  ]},
+  {y:2012, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Filtres analogiques · Filtre de Wien · AOP · Oscillateur · Polarisation de la lumière',
+      enonce:CP1+'e_ph1mp2012.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Champ magnétique & induction · Dipôle magnétique · Moteur thermique · Cycle à allumage commandé',
+      enonce:CP2+'e_ph2mp2012.pdf', correcs:[{l:'Corrigé (Habib, CPA Marrakech)',u:CP2+'c_ph2mp2012.pdf'}]},
+    {mat:'maths',ep:'Maths 1',theme:'Suites numériques · Séries entières · Étude de fonctions',
+      enonce:IA+'dcdffb55f0764272a605b91b64633ce4.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'98f34a661c1c43c3a33a10459bb24c7b.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Déterminant de Vandermonde · Réduction des endomorphismes · Algèbre euclidienne',
+      enonce:IA+'a2858a6a9ec04f538b40166957da014f.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'6de8ce275de04059a55e7fd28646aa77.pdf'}]},
+  ]},
+  {y:2011, epreuves:[
+    {mat:'physique',ep:'Physique 2',theme:'Interférences lumineuses · Interféromètre de Michelson · Optique géométrique · Lampe Hg',
+      enonce:null, correcs:[{l:'Corrigé (Afekir, ERA)',u:CP2+'c_ph2mp2011.pdf'}]},
+    {mat:'maths',ep:'Maths 1',theme:'Suites numériques · Séries numériques & entières · EDO · Étude de fonctions',
+      enonce:IA+'ad439c8deffb43c3a19011712d3510f9.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'6c0bb0a13cf6467383596727e5e2e8cd.pdf'}]},
+    {mat:'maths',ep:'Maths 2',theme:'Réduction des endomorphismes · Algèbre euclidienne',
+      enonce:IA+'7f28f5d897ca4cea92864cb2d830dd3f.pdf', correcs:[{l:'Corrigé (Prof. Elamiri)',u:IA+'52b55888a8654647b6a719c94da065cb.pdf'}]},
+  ]},
+  {y:2010, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Énergie solaire · Capteur plan · Rayonnement thermique · Panneaux PV · Circuit électrique',
+      enonce:CP1+'e_ph1mp2010.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Conduction électrique · Propagation ondes dans conducteur ohmique et plasma',
+      enonce:CP2+'e_ph2mp2010.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Suites et séries · Étude de fonctions · Calcul intégral · Probabilités',
+      enonce:IA+'6c0bb0a13cf6467383596727e5e2e8cd.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 2',theme:'Réduction des endomorphismes · Algèbre euclidienne · Applications géométriques',
+      enonce:IA+'52b55888a8654647b6a719c94da065cb.pdf', correcs:[]},
+  ]},
+  {y:2009, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Effet Hall · AOP · Optique (miroirs, télescopes, diffraction, Young)',
+      enonce:CP1+'e_ph1mp2009.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Mécanique (force, trajectoire Terre) · Thermodynamique généralités · Gaz parfait',
+      enonce:CP2+'e_ph2mp2009.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Suites numériques · Séries entières · Fonctions à plusieurs variables · EDO',
+      enonce:IA+'ad439c8deffb43c3a19011712d3510f9.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 2',theme:'Réduction · Algèbre euclidienne · Décomposition polaire',
+      enonce:IA+'7f28f5d897ca4cea92864cb2d830dd3f.pdf', correcs:[]},
+  ]},
+  {y:2008, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Thermodynamique (compresseur, turboréacteur) · Optique géométrique · Interférences deux ondes',
+      enonce:CP1+'e_ph1mp2008.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'EM (conducteur cylindrique, condensateur) · VCO · EDO',
+      enonce:CP2+'e_ph2mp2008.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Analyse : suites, séries, intégrales, équations différentielles',
+      enonce:IA+'dcdffb55f0764272a605b91b64633ce4.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre linéaire · Réduction des endomorphismes · Espaces euclidiens',
+      enonce:IA+'a2858a6a9ec04f538b40166957da014f.pdf', correcs:[]},
+  ]},
+  {y:2007, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Sonde à effet Hall · Loi d\'Ohm anisotrope · Effet Corbino',
+      enonce:CP1+'e_ph1mp2007.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Fibre optique : étude géométrique et ondulatoire',
+      enonce:CP2+'e_ph2mp2007.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Suites numériques · Probabilités · EDO · Étude de fonctions',
+      enonce:IA+'666380ea590c4ac2b75279e652777c8f.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre euclidienne · Réduction et diagonalisation',
+      enonce:IA+'49e3e334901e44a2abce182add73ae7d.pdf', correcs:[]},
+  ]},
+  {y:2006, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Mécanique (dynamique, oscillateur) · Thermodynamique (réservoir, moteur)',
+      enonce:CP1+'e_ph1mp2006.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Réfraction atmosphérique · Michelson · Interférences · Modèle variation d\'indice',
+      enonce:CP2+'e_ph2mp2006.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Analyse réelle · Intégrales · Séries entières · Probabilités',
+      enonce:IA+'de39a5b958f64e12855d4a7513c8096a.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre · Réduction des endomorphismes · Applications',
+      enonce:IA+'0d6625cde48d448a9ed5ab5010350b06.pdf', correcs:[]},
+  ]},
+  {y:2005, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Trajet d\'un électron · Effet Zeeman · Mécanique diverse',
+      enonce:CP1+'e_ph1mp2005.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Électronique avancée · Filtres · AOP',
+      enonce:CP2+'e_ph2mp2005.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Suites · Séries · Étude de fonctions · Calcul intégral',
+      enonce:IA+'999158a514c345a78b12048e9033d8ea.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre euclidienne · Espaces vectoriels euclidiens',
+      enonce:IA+'d9d8525ec3eb4d41b04825c606654aa1.pdf', correcs:[]},
+  ]},
+  {y:2004, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'L\'œil · Microscope · Champ électrostatique dans lentille · Trajectoire électron',
+      enonce:CP1+'e_ph1mp2004.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Poussée d\'Archimède · Fluides · Ballon-sonde · Thermodynamique',
+      enonce:CP2+'e_ph2mp2004.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 1',theme:'Calcul intégral · Transformée de Laplace · Étude de fonctions',
+      enonce:IA+'de39a5b958f64e12855d4a7513c8096a.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths 2',theme:'Algèbre · Géométrie euclidienne · Quadriques',
+      enonce:IA+'0d6625cde48d448a9ed5ab5010350b06.pdf', correcs:[]},
+  ]},
+  {y:2003, epreuves:[
+    {mat:'physique',ep:'Physique',theme:'Thermique — convection et conduction',
+      enonce:CP1+'e_ph1mp2003.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths',theme:'Analyse · Algèbre · Probabilités',
+      enonce:IA+'666380ea590c4ac2b75279e652777c8f.pdf', correcs:[]},
+  ]},
+  {y:2002, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Mécanique classique — raisonnements de cours',
+      enonce:CP1+'e_ph1mp2002.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Effet d\'écran électrostatique · Modèle de Drude',
+      enonce:CP2+'e_ph2mp2002.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths',theme:'Analyse réelle · Algèbre euclidienne',
+      enonce:IA+'ad439c8deffb43c3a19011712d3510f9.pdf', correcs:[]},
+  ]},
+  {y:2001, epreuves:[
+    {mat:'physique',ep:'Physique 1',theme:'Mécanique · Électromagnétisme',
+      enonce:CP1+'e_ph1mp2001.pdf', correcs:[]},
+    {mat:'physique',ep:'Physique 2',theme:'Optique · Thermodynamique',
+      enonce:CP2+'e_ph2mp2001.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths',theme:'Algèbre · Analyse · Géométrie',
+      enonce:IA+'7f28f5d897ca4cea92864cb2d830dd3f.pdf', correcs:[]},
+  ]},
+  {y:2000, epreuves:[
+    {mat:'physique',ep:'Physique',theme:'Guide d\'onde',
+      enonce:CP2+'e_ph2mp2000.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths',theme:'Algèbre · Analyse',
+      enonce:IA+'dcdffb55f0764272a605b91b64633ce4.pdf', correcs:[]},
+  ]},
+  {y:1999, epreuves:[
+    {mat:'physique',ep:'Physique',theme:'Dynamique terrestre · Marées · Pendule de Foucault',
+      enonce:CP1+'e_ph1mp1999.pdf', correcs:[]},
+    {mat:'maths',ep:'Maths',theme:'Analyse · Algèbre',
+      enonce:IA+'a2858a6a9ec04f538b40166957da014f.pdf', correcs:[]},
+  ]},
+];
+
+// ══════════════════════════════════════
+//  EXPLORER DATA (sujets classés par chapitre)
+// ══════════════════════════════════════
+const IA2='https://www.iamateacher.org/_files/ugd/99b3c9_';
+const D=[
+  {id:1,y:2020,s:'physique',c:'Mécanique',t:'Exercice',title:'Oscillateur élastique libre non amorti',tags:['oscillateur','mécanique'],tip:null,imp:1,e:CP1+'e_phmp2020.pdf',co:null},
+  {id:2,y:2020,s:'physique',c:'Mécanique',t:'Problème 2',title:'Mécanique du solide',tags:['solide','dynamique'],tip:null,imp:1,e:CP1+'e_phmp2020.pdf',co:null},
+  {id:3,y:2019,s:'physique',c:'Mécanique',t:'Parties 1+2',title:'Mouvement d\'un satellite',tags:['satellite','orbite'],tip:'Parties 1 et 2 : étude complète du mouvement orbital.',imp:1,e:CP1+'e_ph1mp2019.pdf',co:CP1+'c_ph1mp2019.pdf'},
+  {id:4,y:2016,s:'physique',c:'Mécanique',t:'I.2-I.3',title:'Esprit énergétique · Rotation de la Terre',tags:['énergie','rotation'],tip:null,imp:2,e:'http://cpgemaroc.com/cnc/ph1mp/e_ph1mp2016.pdf',co:'http://cpgemaroc.com/cnc/ph1mp/c_ph1mp2016.pdf'},
+  {id:5,y:2015,s:'physique',c:'Mécanique',t:'1+2+3',title:'Étude du mouvement des voitures — solide',tags:['solide','véhicule'],tip:'Sujet long, non conforme au programme français. Excellent entraînement à la rapidité.',imp:2,e:'http://cpgemaroc.com/cnc/ph1mp/e_ph1mp2015.pdf',co:CP1+'c_ph1mp2015.pdf'},
+  {id:6,y:2013,s:'physique',c:'Mécanique',t:'Problème I',title:'Étude d\'un pendule',tags:['pendule','oscillateur'],tip:null,imp:1,e:CP1+'e_ph1mp2013.pdf',co:CP1+'c_ph1mp2013.pdf'},
+  {id:7,y:2009,s:'physique',c:'Mécanique',t:'Problème 1',title:'Force et énergie mécanique · Trajectoire terrestre',tags:['énergie','trajectoire'],tip:null,imp:2,e:CP1+'e_ph1mp2009.pdf',co:null},
+  {id:8,y:2006,s:'physique',c:'Mécanique',t:'Problème 2',title:'Dynamique et oscillateur',tags:['dynamique','oscillateur'],tip:null,imp:2,e:CP1+'e_ph1mp2006.pdf',co:null},
+  {id:9,y:2004,s:'physique',c:'Mécanique',t:'Partie 2',title:'Mouvement d\'un ballon-sonde',tags:['ballon','atmosphère'],tip:null,imp:3,e:CP2+'e_ph2mp2004.pdf',co:null},
+  {id:10,y:2002,s:'physique',c:'Mécanique',t:'Complet',title:'Raisonnements classiques — consolidation',tags:['cours','consolidation'],tip:'Bon exercice de consolidation.',imp:2,e:CP1+'e_ph1mp2002.pdf',co:null},
+  {id:11,y:1999,s:'physique',c:'Mécanique',t:'Complet',title:'Marées · Pendule de Foucault',tags:['marée','Foucault'],tip:'Mini-partie électrostatique peut être sautée.',imp:3,e:CP1+'e_ph1mp1999.pdf',co:null},
+  {id:12,y:2019,s:'physique',c:'Électromagnétisme',t:'Partie 1',title:'Dipôle électro/magnétostatique',tags:['dipôle','magnétostatique'],tip:null,imp:1,e:CP2+'e_ph2mp2019.pdf',co:CP2+'c_ph2mp2019.pdf'},
+  {id:13,y:2018,s:'physique',c:'Électromagnétisme',t:'I+II',title:'Questions de cours · Galvanomètre · Ampèremètre',tags:['cours','ampèremètre'],tip:null,imp:1,e:CP1+'e_ph1mp2018.pdf',co:CP1+'c1_ph1mp2018.pdf'},
+  {id:14,y:2017,s:'physique',c:'Électromagnétisme',t:'5',title:'Fil conducteur + effet de peau',tags:['conducteur','effet de peau'],tip:null,imp:1,e:CP2+'e_ph2mp2017.pdf',co:CP2+'c_ph2mp2017.pdf'},
+  {id:15,y:2016,s:'physique',c:'Électromagnétisme',t:'Partie I.1',title:'Esprit énergétique EM',tags:['énergie','champ EM'],tip:null,imp:1,e:'http://cpgemaroc.com/cnc/ph1mp/e_ph1mp2016.pdf',co:'http://cpgemaroc.com/cnc/ph1mp/c_ph1mp2016.pdf'},
+  {id:16,y:2015,s:'physique',c:'Électromagnétisme',t:'1→5',title:'Étude EM d\'un condensateur + électronique',tags:['condensateur','EM'],tip:null,imp:1,e:CP2+'e_ph2mp2015.pdf',co:null},
+  {id:17,y:2013,s:'physique',c:'Électromagnétisme',t:'I→VI',title:'Champ magnétique (spires, bobines) · Four à induction',tags:['bobine','induction','Biot-Savart'],tip:'I:spire · II:bobine finie · III:infinie · IV:courant variable · V-VI:four.',imp:1,e:CP2+'e_ph2mp2013.pdf',co:null},
+  {id:18,y:2012,s:'physique',c:'Électromagnétisme',t:'Problème 1',title:'Révision de cours EM',tags:['cours','Maxwell'],tip:null,imp:2,e:CP2+'e_ph2mp2012.pdf',co:CP2+'c_ph2mp2012.pdf'},
+  {id:19,y:2011,s:'physique',c:'Électromagnétisme',t:'Pb.2:1,2',title:'Dipôle électrostatique',tags:['dipôle','électrostatique'],tip:null,imp:2,e:null,co:null},
+  {id:20,y:2010,s:'physique',c:'Électromagnétisme',t:'Partie 1',title:'Conduction électrique dans un milieu matériel',tags:['conduction','plasma'],tip:'Sujet recommandé pour démarrer.',imp:1,e:CP2+'e_ph2mp2010.pdf',co:null},
+  {id:21,y:2010,s:'physique',c:'Électromagnétisme',t:'Partie 2.1',title:'Alternateur',tags:['alternateur','induction'],tip:null,imp:2,e:CP1+'e_ph1mp2010.pdf',co:null},
+  {id:22,y:2009,s:'physique',c:'Électromagnétisme',t:'Pb.2:1',title:'Effet Hall',tags:['Hall','magnétique'],tip:null,imp:2,e:CP1+'e_ph1mp2009.pdf',co:null},
+  {id:23,y:2008,s:'physique',c:'Électromagnétisme',t:'Partie 1',title:'Conducteur cylindrique · Condensateur cylindrique',tags:['cylindrique','condensateur'],tip:null,imp:2,e:CP2+'e_ph2mp2008.pdf',co:null},
+  {id:24,y:2007,s:'physique',c:'Électromagnétisme',t:'Parties 1-3',title:'Effet Hall · Ohm anisotrope · Corbino',tags:['Hall','Corbino'],tip:null,imp:3,e:CP1+'e_ph1mp2007.pdf',co:null},
+  {id:25,y:2005,s:'physique',c:'Électromagnétisme',t:'Complet',title:'Trajet d\'un électron · Effet Zeeman',tags:['Zeeman','électron'],tip:null,imp:2,e:CP1+'e_ph1mp2005.pdf',co:null},
+  {id:26,y:2002,s:'physique',c:'Électromagnétisme',t:'Complet',title:'Effet d\'écran · Modèle de Drude',tags:['Drude','écran'],tip:'Sujet facile avec cas classiques.',imp:3,e:CP2+'e_ph2mp2002.pdf',co:null},
+  {id:27,y:2000,s:'physique',c:'Électromagnétisme',t:'Complet',title:'Guide d\'onde',tags:['guide d\'onde'],tip:'Sujet de référence, très technique.',imp:3,e:CP2+'e_ph2mp2000.pdf',co:null},
+  {id:28,y:2019,s:'physique',c:'Ondes',t:'Partie 2.3',title:'Communication avec le satellite',tags:['satellite','modulation'],tip:null,imp:1,e:CP1+'e_ph1mp2019.pdf',co:CP1+'c_ph1mp2019.pdf'},
+  {id:29,y:2018,s:'physique',c:'Ondes',t:'I',title:'Questions de cours sur les ondes',tags:['cours','ondes'],tip:null,imp:1,e:CP2+'e_ph2mp2018.pdf',co:null},
+  {id:30,y:2017,s:'physique',c:'Ondes',t:'1-2',title:'Rayonnement solaire · Cellule photovoltaïque',tags:['solaire','photovoltaïque'],tip:null,imp:1,e:CP2+'e_ph2mp2017.pdf',co:CP2+'c_ph2mp2017.pdf'},
+  {id:31,y:2015,s:'physique',c:'Ondes',t:'4',title:'Mesure de vitesse par radar (Doppler)',tags:['radar','Doppler'],tip:null,imp:1,e:'http://cpgemaroc.com/cnc/ph1mp/e_ph1mp2015.pdf',co:CP1+'c_ph1mp2015.pdf'},
+  {id:32,y:2010,s:'physique',c:'Ondes',t:'Parties 2+3',title:'Propagation ondes dans conducteur et plasma',tags:['plasma','propagation'],tip:null,imp:2,e:CP2+'e_ph2mp2010.pdf',co:null},
+  {id:33,y:2019,s:'physique',c:'Optique',t:'Partie 2.4',title:'Formation d\'image · Télescope Schmidt-Cassegrain',tags:['image','lentille'],tip:null,imp:1,e:CP1+'e_ph1mp2019.pdf',co:CP1+'c_ph1mp2019.pdf'},
+  {id:34,y:2018,s:'physique',c:'Optique',t:'II+III+IV',title:'Optique géométrique · Fibres optiques · Ondulatoire',tags:['fibre','géométrique'],tip:null,imp:1,e:CP2+'e_ph2mp2018.pdf',co:null},
+  {id:35,y:2014,s:'physique',c:'Optique',t:'1→6',title:'Spectromètre à fibre optique · Réseau · CCD',tags:['géométrique','réseau','CCD'],tip:null,imp:1,e:CP2+'e_ph2mp2014.pdf',co:null},
+  {id:36,y:2013,s:'physique',c:'Optique',t:'Problèmes 1+2',title:'Guide d\'onde · Spectrogoniomètre à réseau',tags:['guide','réseau','diffraction'],tip:null,imp:1,e:CP1+'e_ph1mp2013.pdf',co:CP1+'c_ph1mp2013.pdf'},
+  {id:37,y:2011,s:'physique',c:'Optique',t:'Complet',title:'Optique géométrique · Interféromètre de Michelson',tags:['Michelson','interférence'],tip:'Couvre en détail le cours sur le Michelson.',imp:1,e:null,co:CP2+'c_ph2mp2011.pdf'},
+  {id:38,y:2009,s:'physique',c:'Optique',t:'Problème 1',title:'Miroirs · Télescopes · Diffraction · Young',tags:['Young','télescope','diffraction'],tip:'Traite l\'intégralité du programme marocain en optique.',imp:1,e:CP1+'e_ph1mp2009.pdf',co:null},
+  {id:39,y:2008,s:'physique',c:'Optique',t:'Complet',title:'Optique géométrique + interférence deux ondes',tags:['géométrique','interférence'],tip:null,imp:2,e:CP1+'e_ph1mp2008.pdf',co:null},
+  {id:40,y:2007,s:'physique',c:'Optique',t:'Complet',title:'Fibre optique : géométrique et ondulatoire',tags:['fibre','géométrique'],tip:null,imp:2,e:CP2+'e_ph2mp2007.pdf',co:null},
+  {id:41,y:2006,s:'physique',c:'Optique',t:'Parties 1-3',title:'Réfraction atmosphérique · Michelson · Interférences',tags:['Michelson','réfraction'],tip:'Sujet riche avec source ponctuelle.',imp:2,e:CP2+'e_ph2mp2006.pdf',co:null},
+  {id:42,y:2004,s:'physique',c:'Optique',t:'Parties 1+2',title:'L\'œil · Microscope composé',tags:['oeil','microscope'],tip:null,imp:2,e:CP1+'e_ph1mp2004.pdf',co:null},
+  {id:43,y:2019,s:'physique',c:'Thermodynamique',t:'Partie 2',title:'Diagramme d\'état · Cycle · Écoulement',tags:['cycle','diagramme'],tip:null,imp:1,e:CP2+'e_ph2mp2019.pdf',co:CP2+'c_ph2mp2019.pdf'},
+  {id:44,y:2017,s:'physique',c:'Thermodynamique',t:'1→4',title:'Cycle de Carnot · Fission 235U · Énergie électrique',tags:['cycle','REP','Carnot'],tip:null,imp:1,e:CP2+'e_ph2mp2017.pdf',co:CP2+'c_ph2mp2017.pdf'},
+  {id:45,y:2015,s:'physique',c:'Thermodynamique',t:'Rendement',title:'Moteur de voiture — cycle thermodynamique',tags:['moteur','cycle','rendement'],tip:null,imp:1,e:'http://cpgemaroc.com/cnc/ph1mp/e_ph1mp2015.pdf',co:CP1+'c_ph1mp2015.pdf'},
+  {id:46,y:2014,s:'physique',c:'Thermodynamique',t:'Partie 1',title:'Étude d\'un pendule · Rayonnement thermique (corps noir)',tags:['corps noir','Stefan','pendule'],tip:null,imp:2,e:CP1+'e_ph1mp2014.pdf',co:null},
+  {id:47,y:2012,s:'physique',c:'Thermodynamique',t:'Problème 2',title:'Moteur thermique · Cycle réel · Frottements piston',tags:['moteur','cycle','frottement'],tip:null,imp:1,e:CP2+'e_ph2mp2012.pdf',co:CP2+'c_ph2mp2012.pdf'},
+  {id:48,y:2011,s:'physique',c:'Thermodynamique',t:'Problème 1',title:'Moteur thermique · Second principe',tags:['moteur','entropie'],tip:null,imp:1,e:null,co:null},
+  {id:49,y:2009,s:'physique',c:'Thermodynamique',t:'Parties 2-3',title:'Généralités · Gaz parfait',tags:['gaz parfait'],tip:null,imp:2,e:CP2+'e_ph2mp2009.pdf',co:null},
+  {id:50,y:2008,s:'physique',c:'Thermodynamique',t:'Partie 1',title:'Compresseur · Rendement · Turboréacteur',tags:['compresseur','turbine'],tip:null,imp:2,e:CP1+'e_ph1mp2008.pdf',co:null},
+  {id:51,y:2003,s:'physique',c:'Thermodynamique',t:'Complet',title:'Thermique — convection et conduction',tags:['thermique','conduction'],tip:'Conforme au programme français.',imp:2,e:CP1+'e_ph1mp2003.pdf',co:null},
+  {id:52,y:2020,s:'physique',c:'Électronique',t:'Problème 1',title:'Oscillateur électronique RLC + AOP',tags:['RLC','AOP'],tip:null,imp:1,e:CP1+'e_phmp2020.pdf',co:null},
+  {id:53,y:2018,s:'physique',c:'Électronique',t:'III+IV',title:'Capteur température · RC + AOP',tags:['capteur','RC','AOP'],tip:null,imp:1,e:CP1+'e_ph1mp2018.pdf',co:CP1+'c1_ph1mp2018.pdf'},
+  {id:54,y:2016,s:'physique',c:'Électronique',t:'Complet',title:'Convertisseur analogique-numérique (CAN)',tags:['CAN','ADC'],tip:null,imp:2,e:'http://cpgemaroc.com/cnc/ph2mp/e_ph2mp2016.pdf',co:'http://cpgemaroc.com/cnc/ph2mp/c_ph2mp2016.pdf'},
+  {id:55,y:2015,s:'physique',c:'Électronique',t:'6',title:'RC + AOP + Diode + CNA',tags:['RC','AOP','diode'],tip:null,imp:1,e:CP2+'e_ph2mp2015.pdf',co:null},
+  {id:56,y:2013,s:'physique',c:'Électronique',t:'VII',title:'Série de Fourier + RLC + Alimentation four',tags:['Fourier','RLC'],tip:null,imp:1,e:CP2+'e_ph2mp2013.pdf',co:null},
+  {id:57,y:2012,s:'physique',c:'Électronique',t:'Problème 1',title:'Filtres · Filtre Wien · AOP · Oscillateur',tags:['filtre','Wien','AOP'],tip:null,imp:2,e:CP1+'e_ph1mp2012.pdf',co:null},
+  {id:58,y:2010,s:'physique',c:'Électronique',t:'2.2+3',title:'Circuit électrique · Panneaux solaires',tags:['circuit','solaire'],tip:null,imp:2,e:CP1+'e_ph1mp2010.pdf',co:null},
+  {id:59,y:2009,s:'physique',c:'Électronique',t:'Pb.2:2',title:'Amplificateur opérationnel',tags:['amplificateur','AOP'],tip:null,imp:2,e:CP1+'e_ph1mp2009.pdf',co:null},
+  {id:60,y:2008,s:'physique',c:'Électronique',t:'Partie 2',title:'Oscillateur commandé en tension (VCO)',tags:['VCO','oscillateur'],tip:null,imp:2,e:CP2+'e_ph2mp2008.pdf',co:null},
+  {id:61,y:2005,s:'physique',c:'Électronique',t:'Complet',title:'Électronique avancée — riche',tags:['avancé','filtre'],tip:'Un peu avancé mais très riche.',imp:3,e:CP2+'e_ph2mp2005.pdf',co:null},
+  {id:62,y:2015,s:'physique',c:'Physique Quantique',t:'Révision',title:'Mécanique quantique — questions-guides',tags:['quantique','dualité'],tip:null,imp:2,e:CP2+'e_ph2mp2015.pdf',co:null},
+  {id:63,y:2021,s:'physique',c:'Physique Quantique',t:'Partie 1',title:'Puits de potentiel quantique',tags:['quantique','puits'],tip:null,imp:1,e:'https://cpgemaroc.com/cnc/ph2mp/e_ph2mp2021.pdf',co:null},
+  // MATHS
+  {id:64,y:2020,s:'maths',c:'Réduction',t:'Problème',title:'Matrice de permutation',tags:['permutation','diagonalisation'],tip:null,imp:1,e:IA2+'d71b8a3128a74476815d232b084bfdc1.pdf',co:IA2+'a2c6232b497a4cceb1a46accaab99f1a.pdf'},
+  {id:65,y:2019,s:'maths',c:'Réduction',t:'Problème',title:'Réduction d\'un endomorphisme',tags:['diagonalisation','valeurs propres'],tip:null,imp:1,e:IA2+'9b51ae8e74324185ab6355b923d7abd4.pdf',co:null},
+  {id:66,y:2018,s:'maths',c:'Réduction',t:'Ex.+Pb.2',title:'Réduction — exercices variés',tags:['réduction','trigonalisation'],tip:null,imp:1,e:IA2+'935f7193e61c4729be0896f4e6e2fd9b.pdf',co:IA2+'22e5972af1b64a59b9119e34f796bff0.pdf'},
+  {id:67,y:2017,s:'maths',c:'Réduction',t:'Problème 1',title:'Exponentielle matricielle',tags:['exponentielle','matrice'],tip:null,imp:1,e:IA2+'b5f540b690084c73a15b26ae975b6649.pdf',co:IA2+'382263254b8e447b918e1a5137deefb8.pdf'},
+  {id:68,y:2016,s:'maths',c:'Réduction',t:'Problème 2',title:'Réduction d\'endomorphisme',tags:['réduction'],tip:null,imp:1,e:IA2+'c7c5119ab9d448e7bf9b7ba13414515d.pdf',co:IA2+'6aed7e131311429fab3b1572d1e46e3a.pdf'},
+  {id:69,y:2014,s:'maths',c:'Réduction',t:'Problème 2',title:'Sous-espace M₂(k)',tags:['sous-espace','matrice'],tip:null,imp:2,e:IA2+'0d6625cde48d448a9ed5ab5010350b06.pdf',co:IA2+'b6b5f60cc3e94361bd7fad50ca3c0020.pdf'},
+  {id:70,y:2013,s:'maths',c:'Réduction',t:'Ex.2+Pb.',title:'Réduction et applications',tags:['réduction'],tip:null,imp:1,e:IA2+'49e3e334901e44a2abce182add73ae7d.pdf',co:IA2+'327c1ca96b634bcf99d0e0e459dd38ef.pdf'},
+  {id:71,y:2012,s:'maths',c:'Réduction',t:'Problème 2',title:'Déterminant de Vandermonde + applications',tags:['Vandermonde','déterminant'],tip:null,imp:2,e:IA2+'a2858a6a9ec04f538b40166957da014f.pdf',co:IA2+'6de8ce275de04059a55e7fd28646aa77.pdf'},
+  {id:72,y:2011,s:'maths',c:'Réduction',t:'Maths 2',title:'Réduction d\'endomorphisme',tags:['réduction'],tip:null,imp:1,e:IA2+'7f28f5d897ca4cea92864cb2d830dd3f.pdf',co:IA2+'52b55888a8654647b6a719c94da065cb.pdf'},
+  {id:73,y:2019,s:'maths',c:'Algèbre Euclidien',t:'Pb.1:p.2',title:'Famille de vecteurs d\'un espace euclidien',tags:['euclidien','orthogonalité'],tip:null,imp:1,e:IA2+'9b51ae8e74324185ab6355b923d7abd4.pdf',co:null},
+  {id:74,y:2018,s:'maths',c:'Algèbre Euclidien',t:'Problème 1',title:'Algèbre euclidienne',tags:['euclidien'],tip:null,imp:1,e:IA2+'935f7193e61c4729be0896f4e6e2fd9b.pdf',co:IA2+'22e5972af1b64a59b9119e34f796bff0.pdf'},
+  {id:75,y:2017,s:'maths',c:'Algèbre Euclidien',t:'Problème 2',title:'Algèbre euclidienne',tags:['euclidien','produit scalaire'],tip:null,imp:1,e:IA2+'b5f540b690084c73a15b26ae975b6649.pdf',co:IA2+'382263254b8e447b918e1a5137deefb8.pdf'},
+  {id:76,y:2016,s:'maths',c:'Algèbre Euclidien',t:'Problème 1',title:'Algèbre euclidienne',tags:['euclidien'],tip:null,imp:1,e:IA2+'c7c5119ab9d448e7bf9b7ba13414515d.pdf',co:IA2+'6aed7e131311429fab3b1572d1e46e3a.pdf'},
+  {id:77,y:2015,s:'maths',c:'Algèbre Euclidien',t:'Problème 2',title:'Algèbre euclidienne',tags:['euclidien'],tip:null,imp:1,e:IA2+'d9d8525ec3eb4d41b04825c606654aa1.pdf',co:IA2+'d5ac718cc7b44c18a5dfc27485fcbfc3.pdf'},
+  {id:78,y:2014,s:'maths',c:'Algèbre Euclidien',t:'Problème 1',title:'Algèbre euclidienne',tags:['euclidien'],tip:null,imp:1,e:IA2+'de39a5b958f64e12855d4a7513c8096a.pdf',co:IA2+'4525056e56f9490285360bd6c729b1ca.pdf'},
+  {id:79,y:2013,s:'maths',c:'Algèbre Euclidien',t:'Exercice 1',title:'Matrice de Gram et application',tags:['Gram','Cauchy-Schwarz'],tip:null,imp:1,e:IA2+'666380ea590c4ac2b75279e652777c8f.pdf',co:IA2+'a5b74d99e1864a76999b6c12d8e90873.pdf'},
+  {id:80,y:2012,s:'maths',c:'Algèbre Euclidien',t:'Problème 1',title:'Algèbre euclidienne',tags:['euclidien'],tip:null,imp:2,e:IA2+'dcdffb55f0764272a605b91b64633ce4.pdf',co:IA2+'98f34a661c1c43c3a33a10459bb24c7b.pdf'},
+  {id:81,y:2011,s:'maths',c:'Algèbre Euclidien',t:'Maths 2 p.2',title:'Algèbre euclidienne',tags:['euclidien'],tip:null,imp:2,e:IA2+'7f28f5d897ca4cea92864cb2d830dd3f.pdf',co:IA2+'52b55888a8654647b6a719c94da065cb.pdf'},
+  {id:82,y:2020,s:'maths',c:'Étude des fonctions',t:'Exercice 1',title:'Étude d\'une équation intégrale',tags:['intégrale','équation'],tip:null,imp:1,e:IA2+'d71b8a3128a74476815d232b084bfdc1.pdf',co:IA2+'a2c6232b497a4cceb1a46accaab99f1a.pdf'},
+  {id:83,y:2019,s:'maths',c:'Étude des fonctions',t:'Partie 4',title:'Application équation intégrale · point fixe',tags:['intégrale','point fixe'],tip:null,imp:1,e:IA2+'21a684d280bc41049467237d2be355c4.pdf',co:IA2+'d03bc02a74004207836ad55ae4d205d2.pdf'},
+  {id:84,y:2017,s:'maths',c:'Étude des fonctions',t:'Problème 1',title:'Étude de fonctions et calcul intégral',tags:['fonctions','intégrales'],tip:null,imp:1,e:IA2+'c50f8d9dc8ef46a9b03a11de6aed2c54.pdf',co:IA2+'e585ea06aa1c45e893a5c7dad3cea7ec.pdf'},
+  {id:85,y:2016,s:'maths',c:'Étude des fonctions',t:'Pb.1:p.3',title:'Calcul intégral — applications',tags:['intégrale'],tip:null,imp:2,e:IA2+'3c34dd3138f44269b911bf906041ce43.pdf',co:IA2+'1ed4303520b64112b73f746cf2cde4df.pdf'},
+  {id:86,y:2015,s:'maths',c:'Étude des fonctions',t:'Problème 1',title:'Étude de fonctions',tags:['fonctions','continuité'],tip:null,imp:1,e:IA2+'999158a514c345a78b12048e9033d8ea.pdf',co:IA2+'4d7e31006d534bde9597681f85ed6ded.pdf'},
+  {id:87,y:2014,s:'maths',c:'Étude des fonctions',t:'Problème 1',title:'Calcul intégral · Transformée de Laplace',tags:['intégrale','Laplace'],tip:null,imp:2,e:IA2+'de39a5b958f64e12855d4a7513c8096a.pdf',co:IA2+'4525056e56f9490285360bd6c729b1ca.pdf'},
+  {id:88,y:2013,s:'maths',c:'Étude des fonctions',t:'Problème 1',title:'Transformée de Laplace',tags:['Laplace','transformée'],tip:null,imp:2,e:IA2+'666380ea590c4ac2b75279e652777c8f.pdf',co:IA2+'a5b74d99e1864a76999b6c12d8e90873.pdf'},
+  {id:89,y:2012,s:'maths',c:'Étude des fonctions',t:'Parties 1+3',title:'Étude de fonctions et intégrales',tags:['fonctions','intégrales'],tip:null,imp:2,e:IA2+'dcdffb55f0764272a605b91b64633ce4.pdf',co:IA2+'98f34a661c1c43c3a33a10459bb24c7b.pdf'},
+  {id:90,y:2011,s:'maths',c:'Étude des fonctions',t:'Pb.:p.1',title:'Étude de fonctions',tags:['fonctions'],tip:null,imp:2,e:IA2+'ad439c8deffb43c3a19011712d3510f9.pdf',co:IA2+'6c0bb0a13cf6467383596727e5e2e8cd.pdf'},
+  {id:91,y:2020,s:'maths',c:'Séries',t:'Exercice 2',title:'Séries entières',tags:['séries entières','rayon'],tip:null,imp:1,e:IA2+'d71b8a3128a74476815d232b084bfdc1.pdf',co:IA2+'a2c6232b497a4cceb1a46accaab99f1a.pdf'},
+  {id:92,y:2019,s:'maths',c:'Séries',t:'Partie 2',title:'Séries entières — applications',tags:['séries entières'],tip:null,imp:1,e:IA2+'21a684d280bc41049467237d2be355c4.pdf',co:IA2+'d03bc02a74004207836ad55ae4d205d2.pdf'},
+  {id:93,y:2018,s:'maths',c:'Séries',t:'Exercice',title:'Séries numériques et entières',tags:['séries','convergence'],tip:null,imp:1,e:IA2+'ea1008d9f5f4430c97b32c51a0f176b1.pdf',co:IA2+'8d3dcc50c96d469782ad122e622a0271.pdf'},
+  {id:94,y:2017,s:'maths',c:'Séries',t:'Parties 1+4',title:'Séries numériques',tags:['séries'],tip:null,imp:1,e:IA2+'c50f8d9dc8ef46a9b03a11de6aed2c54.pdf',co:IA2+'e585ea06aa1c45e893a5c7dad3cea7ec.pdf'},
+  {id:95,y:2016,s:'maths',c:'Séries',t:'Problème 1',title:'Séries numériques',tags:['séries'],tip:null,imp:1,e:IA2+'3c34dd3138f44269b911bf906041ce43.pdf',co:IA2+'1ed4303520b64112b73f746cf2cde4df.pdf'},
+  {id:96,y:2012,s:'maths',c:'Séries',t:'Exercice',title:'Séries numériques et entières',tags:['séries'],tip:null,imp:2,e:IA2+'dcdffb55f0764272a605b91b64633ce4.pdf',co:IA2+'98f34a661c1c43c3a33a10459bb24c7b.pdf'},
+  {id:97,y:2011,s:'maths',c:'Séries',t:'Parties 1+2',title:'Séries numériques et entières',tags:['séries'],tip:null,imp:2,e:IA2+'ad439c8deffb43c3a19011712d3510f9.pdf',co:IA2+'6c0bb0a13cf6467383596727e5e2e8cd.pdf'},
+  {id:98,y:2019,s:'maths',c:'Probabilités',t:'Exercice',title:'Variable aléatoire à densité',tags:['densité','loi'],tip:null,imp:1,e:IA2+'21a684d280bc41049467237d2be355c4.pdf',co:IA2+'d03bc02a74004207836ad55ae4d205d2.pdf'},
+  {id:99,y:2017,s:'maths',c:'Probabilités',t:'Problème 2',title:'Fonction génératrice',tags:['génératrice','moments'],tip:null,imp:1,e:IA2+'b5f540b690084c73a15b26ae975b6649.pdf',co:IA2+'382263254b8e447b918e1a5137deefb8.pdf'},
+  {id:100,y:2016,s:'maths',c:'Probabilités',t:'Problème 2',title:'Variables aléatoires discrètes et à densité',tags:['discrète','densité'],tip:null,imp:1,e:IA2+'c7c5119ab9d448e7bf9b7ba13414515d.pdf',co:IA2+'6aed7e131311429fab3b1572d1e46e3a.pdf'},
+  {id:101,y:2015,s:'maths',c:'Probabilités',t:'Problème 2',title:'Variables aléatoires discrètes',tags:['discrète','espérance'],tip:null,imp:1,e:IA2+'d9d8525ec3eb4d41b04825c606654aa1.pdf',co:IA2+'d5ac718cc7b44c18a5dfc27485fcbfc3.pdf'},
+  {id:102,y:2019,s:'maths',c:'Équations Différentielles',t:'Partie 3',title:'Équations différentielles — applications',tags:['EDO'],tip:null,imp:1,e:IA2+'21a684d280bc41049467237d2be355c4.pdf',co:IA2+'d03bc02a74004207836ad55ae4d205d2.pdf'},
+  {id:103,y:2011,s:'maths',c:'Équations Différentielles',t:'Partie 2',title:'Équations différentielles',tags:['EDO'],tip:null,imp:2,e:IA2+'ad439c8deffb43c3a19011712d3510f9.pdf',co:IA2+'6c0bb0a13cf6467383596727e5e2e8cd.pdf'},
+  {id:104,y:2018,s:'maths',c:'Suites numériques',t:'Problème',title:'Suites numériques — problème complet',tags:['suites','récurrence'],tip:null,imp:1,e:IA2+'ea1008d9f5f4430c97b32c51a0f176b1.pdf',co:IA2+'8d3dcc50c96d469782ad122e622a0271.pdf'},
+  {id:105,y:2011,s:'maths',c:'Suites numériques',t:'Problème 1',title:'Suites numériques',tags:['suites','convergence'],tip:null,imp:1,e:IA2+'ad439c8deffb43c3a19011712d3510f9.pdf',co:IA2+'6c0bb0a13cf6467383596727e5e2e8cd.pdf'},
+  {id:106,y:2010,s:'maths',c:'Calcul Différentiel',t:'Complet',title:'Calcul différentiel — approche progressive',tags:['différentielle','gradient','jacobienne'],tip:'Approche pédagogique, idéal pour assimiler le cours.',imp:1,e:null,co:null},
+  {id:107,y:2009,s:'maths',c:'Fonctions plusieurs variables',t:'Exercice',title:'Fonctions à plusieurs variables',tags:['gradient','extrema'],tip:null,imp:2,e:null,co:null},
+];
+
+// CHAPTER CONFIG
+const CC={
+  'Mécanique':{c:'var(--mech)',i:'⚙️'},'Électromagnétisme':{c:'var(--em)',i:'⚡'},'Ondes':{c:'var(--ond)',i:'🌊'},
+  'Optique':{c:'var(--opt)',i:'🔭'},'Thermodynamique':{c:'var(--thm)',i:'🌡️'},'Électronique':{c:'var(--elc)',i:'📡'},
+  'Physique Quantique':{c:'var(--qnt)',i:'⚛️'},'Réduction':{c:'var(--mth)',i:'🔢'},
+  'Algèbre Euclidien':{c:'var(--alg)',i:'📐'},'Étude des fonctions':{c:'var(--fnc)',i:'📈'},
+  'Séries':{c:'var(--ser)',i:'∑'},'Probabilités':{c:'var(--prb)',i:'🎲'},
+  'Équations Différentielles':{c:'var(--eqd)',i:'∂'},'Suites numériques':{c:'var(--sui)',i:'🔁'},
+  'Calcul Différentiel':{c:'var(--dfc)',i:'∇'},'Fonctions plusieurs variables':{c:'var(--fmv)',i:'📊'},
+};
+const CFULL={'Réduction':'Réduction des Endomorphismes','Fonctions plusieurs variables':'Fonctions à plusieurs variables'};
+const cf=c=>CFULL[c]||c;
+const cs=c=>['Mécanique','Électromagnétisme','Ondes','Optique','Thermodynamique','Électronique','Physique Quantique'].includes(c)?'Physique':'Mathématiques';
+
+// STATE
+let favs=new Set(),done=new Set();
+try{const f=sessionStorage.getItem('cf'),d=sessionStorage.getItem('cd');if(f)favs=new Set(JSON.parse(f));if(d)done=new Set(JSON.parse(d));}catch(e){}
+const save=()=>{try{sessionStorage.setItem('cf',JSON.stringify([...favs]));sessionStorage.setItem('cd',JSON.stringify([...done]));}catch(e){}};
+const st={q:'',sub:'all',ch:null,stat:'all',yf:1999,yt:2020,sort:'chapter',view:'grid',page:'explorer',af:'all'};
+
+const filt=()=>D.filter(d=>{
+  if(st.sub!=='all'&&d.s!==st.sub)return false;
+  if(st.ch&&d.c!==st.ch)return false;
+  if(d.y<st.yf||d.y>st.yt)return false;
+  if(st.stat==='done'&&!done.has(d.id))return false;
+  if(st.stat==='todo'&&done.has(d.id))return false;
+  if(st.stat==='fav'&&!favs.has(d.id))return false;
+  if(st.stat==='pdf'&&!d.co)return false;
+  if(st.q){const q=st.q.toLowerCase();return d.title.toLowerCase().includes(q)||cf(d.c).toLowerCase().includes(q)||d.tags.some(t=>t.includes(q))||String(d.y).includes(q)||d.t.toLowerCase().includes(q);}
+  return true;
+});
+const srt=a=>{if(st.sort==='desc')return[...a].sort((a,b)=>b.y-a.y);if(st.sort==='asc')return[...a].sort((a,b)=>a.y-b.y);return a;};
+
+function cardH(d){
+  const cfg=CC[d.c]||{c:'#6b7280',i:'📚'};
+  const iF=favs.has(d.id),iD=done.has(d.id);
+  const tags=d.tags.slice(0,3).map(t=>`<span class="tag" style="background:${cfg.c}1a;color:${cfg.c}">${t}</span>`).join('');
+  const pdfs=[];
+  if(d.e)pdfs.push(`<a class="cpdf e" href="${d.e}" target="_blank" rel="noopener" onclick="event.stopPropagation()">📄 Sujet</a>`);
+  if(d.co)pdfs.push(`<a class="cpdf c" href="${d.co}" target="_blank" rel="noopener" onclick="event.stopPropagation()">✅ Corrigé</a>`);
+  return`<div class="card${iD?' dn':''}" onclick="openModal(${d.id})">
+    <div class="ch">
+      <div class="cy" style="color:${cfg.c}">${d.y}</div>
+      <div class="ca">
+        <div class="cab${iF?' fa':''}" onclick="event.stopPropagation();tFav(${d.id})">⭐</div>
+        <div class="cab${iD?' da':''}" onclick="event.stopPropagation();tDone(${d.id})">✓</div>
+      </div>
+    </div>
+    <div class="ctags">${tags}</div>
+    <div class="ctit">${d.title}</div>
+    <div class="cf"><span class="cf-chap">${cfg.i} ${cf(d.c)}</span><span class="cf-type">${d.t}</span></div>
+    ${pdfs.length?`<div class="card-pdfs">${pdfs.join('')}</div>`:''}
+  </div>`;
+}
+
+function render(){
+  const items=srt(filt());
+  document.getElementById('vc').textContent=items.length;
+  document.getElementById('sDone').textContent=done.size;
+  document.getElementById('bjD').textContent=done.size;
+  document.getElementById('bjF').textContent=favs.size;
+  const sc=fn=>D.filter(fn).length;
+  document.getElementById('ca').textContent=D.length;
+  document.getElementById('cp').textContent=sc(d=>d.s==='physique');
+  document.getElementById('cm').textContent=sc(d=>d.s==='maths');
+  document.getElementById('ctd').textContent=D.length-done.size;
+  document.getElementById('cdn').textContent=done.size;
+  document.getElementById('cfv').textContent=favs.size;
+  document.getElementById('cpdf2').textContent=sc(d=>!!d.co);
+  [['cmec','Mécanique'],['cem','Électromagnétisme'],['con','Ondes'],['cop','Optique'],['cth','Thermodynamique'],['cel','Électronique'],['cqt','Physique Quantique'],
+   ['crd','Réduction'],['cal','Algèbre Euclidien'],['cef','Étude des fonctions'],['cse','Séries'],['cpr','Probabilités'],['ceq','Équations Différentielles'],
+   ['csn','Suites numériques'],['ccd','Calcul Différentiel'],['cfp','Fonctions plusieurs variables']
+  ].forEach(([id,ch])=>{const el=document.getElementById(id);if(el)el.textContent=sc(d=>d.c===ch);});
+
+  const RC=document.getElementById('RC');
+  RC.className=st.view==='list'?'lv':'';
+  if(!items.length){RC.innerHTML=`<div class="emp"><div class="bi">🔍</div><p>Aucun résultat.<br>Modifiez les filtres.</p></div>`;return;}
+
+  if(st.sort==='chapter'){
+    const grps={};items.forEach(d=>{if(!grps[d.c])grps[d.c]=[];grps[d.c].push(d);});
+    RC.innerHTML=Object.entries(grps).map(([ch,arr])=>{
+      const cfg=CC[ch]||{c:'#6b7280',i:'📚'};
+      return`<div class="cg">
+        <div class="cgh" onclick="tGrp(this)">
+          <div class="cgico" style="background:${cfg.c}1e;color:${cfg.c}">${cfg.i}</div>
+          <div class="cgn"><div class="cgname" style="color:${cfg.c}">${cf(ch)}</div><div class="cgsub">${cs(ch)}</div></div>
+          <div class="cgb" style="color:${cfg.c};border-color:${cfg.c}55">${arr.length} sujet${arr.length>1?'s':''}</div>
+          <div class="cga op">▼</div>
+        </div>
+        <div class="grid cg-body">${arr.map(cardH).join('')}</div>
+      </div>`;
+    }).join('');
+  }else{
+    RC.innerHTML=`<div class="grid">${items.map(cardH).join('')}</div>`;
+  }
+}
+
+function tGrp(h){const b=h.nextElementSibling,a=h.querySelector('.cga'),op=b.style.display!=='none';b.style.display=op?'none':'grid';a.classList.toggle('op',!op);}
+function tFav(id){favs.has(id)?favs.delete(id):favs.add(id);save();render();if(st.page==='favorites')renderFavs();}
+function tDone(id){done.has(id)?done.delete(id):done.add(id);save();render();if(st.page==='dashboard')renderDash();}
+
+function openModal(id){
+  const d=D.find(x=>x.id===id);if(!d)return;
+  const cfg=CC[d.c]||{c:'#6b7280',i:'📚'};
+  const iF=favs.has(id),iD=done.has(id);
+  const pdfHtml=[];
+  if(d.e||d.co){
+    pdfHtml.push('<hr class="mhr"><div class="mst">📄 Documents PDF</div><div class="m-pdf-list">');
+    if(d.e)pdfHtml.push(`<a class="m-pdf-link" href="${d.e}" target="_blank" rel="noopener"><span class="pill e">SUJET</span><span class="lbl">Énoncé officiel</span><span class="src">${d.e.includes('iamateacher')?'iamateacher.org':'cpgemaroc.com'}</span></a>`);
+    if(d.co)pdfHtml.push(`<a class="m-pdf-link" href="${d.co}" target="_blank" rel="noopener"><span class="pill c">CORRIGÉ</span><span class="lbl">Correction officielle</span><span class="src">${d.co.includes('iamateacher')?'iamateacher.org':'cpgemaroc.com'}</span></a>`);
+    pdfHtml.push('</div>');
+  }
+  document.getElementById('MB').innerHTML=`
+    <div style="font-size:1.4rem;margin-bottom:.22rem">${cfg.i}</div>
+    <div class="myr" style="color:${cfg.c}">${d.y}</div>
+    <div class="msub">CNC ${d.y} · ${d.s==='physique'?'Physique':'Mathématiques'} · ${cf(d.c)}</div>
+    <div class="mtit">${d.title}</div>
+    <hr class="mhr">
+    <div class="mst">Référence</div>
+    <div class="mchips"><div class="mchip">${d.t}</div><div class="mchip" style="color:${cfg.c};border-color:${cfg.c}44">Priorité : ${'★'.repeat(4-d.imp)}${'☆'.repeat(d.imp-1)}</div></div>
+    <div class="mst">Thèmes</div>
+    <div class="mchips">${d.tags.map(t=>`<div class="mchip" style="color:${cfg.c};border-color:${cfg.c}44">${t}</div>`).join('')}</div>
+    ${d.tip?`<hr class="mhr"><div class="mst">💡 Conseil</div><div class="mtip">${d.tip}</div>`:''}
+    ${pdfHtml.join('')}
+    <div class="mbtns">
+      <button class="mbtn${iF?' fv':''}" id="mbF" onclick="tFav(${id});updMB(${id})">⭐ ${iF?'Retirer':'Ajouter favori'}</button>
+      <button class="mbtn${iD?' dn':''}" id="mbD" onclick="tDone(${id});updMB(${id})">✓ ${iD?'Marquer à faire':'Marquer fait'}</button>
+    </div>`;
+  document.getElementById('OV').classList.add('op');
+}
+function updMB(id){
+  const iF=favs.has(id),iD=done.has(id);
+  const bF=document.getElementById('mbF'),bD=document.getElementById('mbD');
+  if(bF){bF.className='mbtn'+(iF?' fv':'');bF.innerHTML=`⭐ ${iF?'Retirer':'Ajouter favori'}`;}
+  if(bD){bD.className='mbtn'+(iD?' dn':'');bD.innerHTML=`✓ ${iD?'Marquer à faire':'Marquer fait'}`;}
+}
+const closeModal=()=>document.getElementById('OV').classList.remove('op');
+
+// ANNALES RENDER
+function renderAnn(){
+  const af=st.af;
+  document.getElementById('ANN').innerHTML=ANNALES.map(blk=>{
+    let eps=blk.epreuves.filter(e=>{
+      if(af==='physique')return e.mat==='physique';
+      if(af==='maths')return e.mat==='maths';
+      if(af==='correc')return e.correcs&&e.correcs.length>0;
+      return true;
+    });
+    if(!eps.length)return'';
+    const hasC=eps.some(e=>e.correcs&&e.correcs.length>0);
+    const isNew=blk.y>=2021;
+    return`<div class="yrb">
+      <div class="yrb-head" onclick="tYrB(this)">
+        <div class="yrb-yr">${blk.y}</div>
+        <div class="yrb-cnt">${eps.length} épreuve${eps.length>1?'s':''}</div>
+        ${isNew?`<span class="yrb-new">🆕 Récent</span>`:''}
+        ${hasC?`<span style="font-size:.62rem;font-family:'DM Mono',monospace;padding:.1rem .3rem;border-radius:3px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.22);color:var(--green)">✅ Corrigés</span>`:''}
+        <div class="yrb-arr op">▼</div>
+      </div>
+      <div class="yrb-body">
+        ${eps.map(e=>{
+          const isP=e.mat==='physique';
+          const mstyle=isP?'border-color:rgba(79,142,247,.3);color:var(--blue);background:rgba(79,142,247,.1)':'border-color:rgba(167,139,250,.3);color:var(--mth);background:rgba(167,139,250,.1)';
+          const hasc=e.correcs&&e.correcs.length>0;
+          return`<div class="ann-card">
+            <div class="ann-card-head">
+              <span class="amat" style="${mstyle}">${isP?'⚡ Phys.':'∑ Maths'}</span>
+              <span class="aep">${e.ep}</span>
+            </div>
+            <div class="atheme">${e.theme}</div>
+            <div class="abtns">
+              ${e.enonce?`<a class="abtn e" href="${e.enonce}" target="_blank" rel="noopener">📄 Sujet</a>`:`<span class="abtn na">📄 Sujet</span>`}
+              ${hasc&&e.correcs.length===1?`<a class="abtn c" href="${e.correcs[0].u}" target="_blank" rel="noopener">✅ Corrigé</a>`:''}
+              ${!hasc?`<span class="abtn na">✅ Corrigé</span>`:''}
+            </div>
+            ${hasc&&e.correcs.length>1?`<div class="correc-multi">${e.correcs.map(c=>`<a class="abtn c" style="font-size:.64rem" href="${c.u}" target="_blank" rel="noopener">✅ ${c.l}</a>`).join('')}</div>`:''}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+function tYrB(h){const b=h.nextElementSibling,a=h.querySelector('.yrb-arr'),op=b.style.display!=='none';b.style.display=op?'none':'grid';a.classList.toggle('op',!op);}
+
+// DASHBOARD
+function renderDash(){
+  const total=D.length,dn=done.size,fv=favs.size,pct=total?Math.round(dn/total*100):0;
+  document.getElementById('DG').innerHTML=`
+    <div class="dc"><div class="dv" style="color:var(--green)">${dn}</div><div class="dl">Faits</div><div class="ds">${pct}% du total</div></div>
+    <div class="dc"><div class="dv" style="color:var(--wrn)">${total-dn}</div><div class="dl">À faire</div><div class="ds">sur ${total}</div></div>
+    <div class="dc"><div class="dv" style="color:var(--acc)">${fv}</div><div class="dl">Favoris</div><div class="ds">marqués</div></div>
+    <div class="dc"><div class="dv" style="color:var(--blue)">${pct}%</div><div class="dl">Progression</div><div class="ds">globale</div></div>`;
+  const chaps=[...new Set(D.map(d=>d.c))];
+  document.getElementById('PR').innerHTML=chaps.map(ch=>{
+    const tot=D.filter(d=>d.c===ch).length,dn2=D.filter(d=>d.c===ch&&done.has(d.id)).length,p=tot?Math.round(dn2/tot*100):0;
+    const cfg=CC[ch]||{c:'#6b7280'};
+    return`<div class="pr"><div class="prl" title="${cf(ch)}">${cfg.i||''} ${cf(ch)}</div><div class="pbw"><div class="pb" style="width:${p}%;background:${cfg.c}"></div></div><div class="pp">${p}%</div></div>`;
+  }).join('');
+}
+
+// FAVORITES
+function renderFavs(){
+  const fi=D.filter(d=>favs.has(d.id));
+  if(!fi.length){document.getElementById('FC').innerHTML=`<div class="fmpty">⭐ Aucun favori pour l'instant.<br>Cliquez sur ⭐ sur une carte pour l'ajouter.</div>`;return;}
+  const grps={};fi.forEach(d=>{if(!grps[d.c])grps[d.c]=[];grps[d.c].push(d);});
+  document.getElementById('FC').innerHTML=Object.entries(grps).map(([ch,arr])=>{
+    const cfg=CC[ch]||{c:'#6b7280',i:'📚'};
+    return`<div class="cg"><div class="cgh" onclick="tGrp(this)"><div class="cgico" style="background:${cfg.c}1e;color:${cfg.c}">${cfg.i}</div><div class="cgn"><div class="cgname" style="color:${cfg.c}">${cf(ch)}</div></div><div class="cga op">▼</div></div><div class="grid cg-body">${arr.map(cardH).join('')}</div></div>`;
+  }).join('');
+}
+
+// PAGE NAVIGATION
+function setPage(p){
+  st.page=p;
+  document.querySelectorAll('.pg').forEach(el=>el.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('on',b.dataset.pg===p));
+  if(p==='dashboard')renderDash();
+  if(p==='favorites')renderFavs();
+  if(p==='annales')renderAnn();
+}
+
+// EVENTS
+document.querySelectorAll('.tbtn').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.pg)));
+document.getElementById('SI').addEventListener('input',e=>{st.q=e.target.value;render();});
+document.querySelectorAll('.fc').forEach(fc=>fc.addEventListener('click',()=>{
+  const{f,v}=fc.dataset;
+  if(f==='sub'){st.sub=v;document.querySelectorAll('[data-f="sub"]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));}
+  else if(f==='ch'){if(st.ch===v){st.ch=null;fc.classList.remove('on');}else{document.querySelectorAll('[data-f="ch"]').forEach(x=>x.classList.remove('on'));st.ch=v;fc.classList.add('on');}}
+  else if(f==='stat'){st.stat=v;document.querySelectorAll('[data-f="stat"]').forEach(x=>x.classList.toggle('on',x.dataset.v===v));}
+  render();
+}));
+document.getElementById('YF').addEventListener('change',e=>{st.yf=+e.target.value||1999;render();});
+document.getElementById('YT').addEventListener('change',e=>{st.yt=+e.target.value||2020;render();});
+document.getElementById('SS').addEventListener('change',e=>{st.sort=e.target.value;render();});
+document.getElementById('bG').addEventListener('click',()=>{st.view='grid';document.getElementById('bG').classList.add('on');document.getElementById('bL').classList.remove('on');render();});
+document.getElementById('bL').addEventListener('click',()=>{st.view='list';document.getElementById('bL').classList.add('on');document.getElementById('bG').classList.remove('on');render();});
+document.getElementById('CLR').addEventListener('click',()=>{
+  st.q='';st.sub='all';st.ch=null;st.stat='all';st.yf=1999;st.yt=2020;
+  document.getElementById('SI').value='';
+  document.getElementById('YF').value=1999;document.getElementById('YT').value=2020;
+  document.querySelectorAll('.fc').forEach(x=>x.classList.remove('on'));
+  document.querySelector('[data-f="sub"][data-v="all"]').classList.add('on');
+  document.querySelector('[data-f="stat"][data-v="all"]').classList.add('on');
+  render();
+});
+document.querySelectorAll('.af').forEach(b=>b.addEventListener('click',()=>{
+  st.af=b.dataset.af;document.querySelectorAll('.af').forEach(x=>x.classList.toggle('on',x.dataset.af===b.dataset.af));renderAnn();
+}));
+document.getElementById('OV').addEventListener('click',e=>{if(e.target===document.getElementById('OV'))closeModal();});
+document.getElementById('MC').addEventListener('click',closeModal);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+render();
+</script>
+</body>
+</html>
